@@ -1,11 +1,14 @@
 /**
  * Sonu Shivhare Portfolio — Stage 4.0 Client Controller
- * Handles 3D Vanta wave lifecycle, Hero-to-Panel routing, accessible tabs,
- * mobile drawer focus management, case study <dialog>, and clipboard copy.
+ * Implements GPU-composited FLIP floating Hero <-> Header transitions,
+ * Vanta 3D waves (reduced-motion aware), accessible tabs, mobile drawer,
+ * App Store / Google Play case study <dialog>, and clipboard copy.
  */
 
 const VALID_SECTIONS = new Set(['about', 'resume', 'projects', 'contact']);
 const EMAIL_ADDRESS = 'sonushivhare89@gmail.com';
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const EASE_IN = 'cubic-bezier(0.4, 0, 1, 1)';
 
 const dataNode = document.getElementById('portfolio-data');
 let PORTFOLIO_DATA = { pipeline: {}, projects: {} };
@@ -22,10 +25,10 @@ const skipLinkEl = document.querySelector('.skip-link');
 const headerEl = document.getElementById('header');
 const mainEl = document.getElementById('main');
 const wavesEl = document.getElementById('vantawaves');
-const motionToggleBtn = document.getElementById('motion-toggle');
-const motionToggleLabel = document.getElementById('motion-toggle-label');
-const mobileMotionToggleBtn = document.getElementById('mobile-motion-toggle');
-const mobileMotionToggleLabel = document.getElementById('mobile-motion-toggle-label');
+const titleEl = document.querySelector('.site-title');
+const navbarEl = document.getElementById('navbar');
+const socialEl = document.querySelector('.social-links');
+const heroOnlyEls = [...document.querySelectorAll('.hero-only')];
 const mobileToggleBtn = document.getElementById('mobile-nav-toggle');
 const mobileCloseBtn = document.getElementById('mobile-nav-close');
 const mobileDrawer = document.getElementById('mobile-drawer');
@@ -33,27 +36,16 @@ const dialogEl = document.getElementById('project-dialog');
 const dialogCloseBtn = document.getElementById('dialog-close');
 
 let vantaInstance = null;
-let userPausedWaves = false;
 let lastTriggerEl = null;
+let currentSection = 'header';
+let pendingSection = null;
+let transitionToken = 0;
+let activeAnims = [];
 
 /* ==========================================================================
-   3D Vanta Waves Lifecycle (Reduced-Motion & Pause-Aware)
+   3D Vanta Waves Lifecycle (Silent Reduced-Motion Support)
    ========================================================================== */
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function updateMotionButton(paused) {
-  const label = paused ? 'Resume Waves' : 'Pause Waves';
-  const aria = paused ? 'Resume Waves 3D background animation' : 'Pause Waves 3D background animation';
-  [
-    [motionToggleBtn, motionToggleLabel],
-    [mobileMotionToggleBtn, mobileMotionToggleLabel]
-  ].forEach(([btn, span]) => {
-    if (!btn || !span) return;
-    btn.setAttribute('aria-pressed', String(paused));
-    btn.setAttribute('aria-label', aria);
-    span.textContent = label;
-  });
-}
 
 function destroyWaves() {
   if (vantaInstance && typeof vantaInstance.destroy === 'function') {
@@ -63,21 +55,13 @@ function destroyWaves() {
 }
 
 function initWaves() {
-  if (!wavesEl || userPausedWaves || reducedMotionQuery.matches) {
+  if (!wavesEl || reducedMotionQuery.matches) {
     destroyWaves();
-    updateMotionButton(true);
     return;
   }
 
-  if (vantaInstance) {
-    updateMotionButton(false);
-    return;
-  }
-
-  if (typeof window.VANTA === 'undefined' || typeof window.VANTA.WAVES !== 'function') {
-    updateMotionButton(true);
-    return;
-  }
+  if (vantaInstance) return;
+  if (typeof window.VANTA === 'undefined' || typeof window.VANTA.WAVES !== 'function') return;
 
   try {
     vantaInstance = window.VANTA.WAVES({
@@ -95,39 +79,91 @@ function initWaves() {
       waveSpeed: 0.42,
       zoom: 0.80
     });
-    updateMotionButton(false);
   } catch {
-    // Graceful fallback when WebGL context is unavailable
     destroyWaves();
-    updateMotionButton(true);
   }
 }
-
-function handleMotionToggle() {
-  userPausedWaves = !userPausedWaves;
-  if (userPausedWaves) {
-    destroyWaves();
-    updateMotionButton(true);
-  } else {
-    initWaves();
-  }
-}
-
-if (motionToggleBtn) motionToggleBtn.addEventListener('click', handleMotionToggle);
-if (mobileMotionToggleBtn) mobileMotionToggleBtn.addEventListener('click', handleMotionToggle);
 
 reducedMotionQuery.addEventListener('change', () => {
-  if (reducedMotionQuery.matches) {
-    destroyWaves();
-    updateMotionButton(true);
-  } else if (!userPausedWaves) {
-    initWaves();
-  }
+  if (reducedMotionQuery.matches) destroyWaves();
+  else initWaves();
 });
 
 /* ==========================================================================
-   Section Panel Navigation & Hash History
+   60fps FLIP Floating Hero <-> Docked Header & Panel Choreography
    ========================================================================== */
+function cancelRunningAnimations() {
+  while (activeAnims.length) {
+    const anim = activeAnims.pop();
+    try {
+      anim.cancel();
+    } catch {}
+  }
+}
+
+function playAnim(el, keyframes, options) {
+  if (!el || typeof el.animate !== 'function') return null;
+  const anim = el.animate(keyframes, options);
+  activeAnims.push(anim);
+  anim.finished
+    .then(() => {
+      const idx = activeAnims.indexOf(anim);
+      if (idx !== -1) activeAnims.splice(idx, 1);
+    })
+    .catch(() => {});
+  return anim;
+}
+
+function waitAnim(anim) {
+  if (!anim) return Promise.resolve();
+  return anim.finished.catch(() => {});
+}
+
+function captureRects() {
+  return {
+    title: titleEl ? titleEl.getBoundingClientRect() : null,
+    nav: navbarEl ? navbarEl.getBoundingClientRect() : null,
+    social: socialEl ? socialEl.getBoundingClientRect() : null
+  };
+}
+
+function playFlipFrom(firstRects, lastRects) {
+  if (titleEl && firstRects.title && lastRects.title && firstRects.title.width > 0 && lastRects.title.width > 0) {
+    const dx = firstRects.title.left - lastRects.title.left;
+    const dy = firstRects.title.top - lastRects.title.top;
+    const scale = firstRects.title.height / lastRects.title.height;
+    titleEl.style.transformOrigin = 'top left';
+    const anim = playAnim(
+      titleEl,
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+        { transform: 'translate(0, 0) scale(1)' }
+      ],
+      { duration: 500, easing: EASE_OUT, fill: 'backwards' }
+    );
+    if (anim) {
+      anim.finished.then(() => { titleEl.style.transformOrigin = ''; }).catch(() => {});
+    }
+  }
+
+  [
+    [navbarEl, firstRects.nav, lastRects.nav, 500],
+    [socialEl, firstRects.social, lastRects.social, 460]
+  ].forEach(([el, first, last, duration]) => {
+    if (!el || !first || !last || first.width <= 0 || last.width <= 0) return;
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    playAnim(
+      el,
+      [
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: 'translate(0, 0)' }
+      ],
+      { duration, easing: EASE_OUT, fill: 'backwards' }
+    );
+  });
+}
+
 function syncNavActive(targetId) {
   document.querySelectorAll('[data-nav]').forEach((link) => {
     const isActive = link.dataset.nav === targetId;
@@ -140,41 +176,184 @@ function syncNavActive(targetId) {
   });
 }
 
-function showSection(sectionId, { pushHistory = true, scrollTop = true, moveFocus = false } = {}) {
-  const normalized = VALID_SECTIONS.has(sectionId) ? sectionId : 'header';
+function applySectionDom(normalized) {
   const sections = document.querySelectorAll('.panel-section');
+  currentSection = normalized;
 
   if (normalized === 'header') {
     body.classList.remove('has-panel');
     sections.forEach((sec) => sec.classList.remove('is-active'));
     syncNavActive('header');
-    if (pushHistory && window.location.hash !== '') {
+    return null;
+  }
+
+  body.classList.add('has-panel');
+  let activeEl = null;
+  sections.forEach((sec) => {
+    const match = sec.id === normalized;
+    sec.classList.toggle('is-active', match);
+    if (match) activeEl = sec;
+  });
+  syncNavActive(normalized);
+  return activeEl;
+}
+
+async function showSection(sectionId, { pushHistory = true, animate = true, moveFocus = false } = {}) {
+  const normalized = VALID_SECTIONS.has(sectionId) ? sectionId : 'header';
+  const prevSection = currentSection;
+
+  // Coalesce duplicate popstate + hashchange history dispatches targeting the same in-flight section
+  if (!pushHistory && pendingSection === normalized && prevSection !== normalized) {
+    return;
+  }
+
+  const shouldAnimate = animate && !reducedMotionQuery.matches && prevSection !== normalized;
+
+  if (pushHistory) {
+    if (normalized === 'header' && window.location.hash !== '') {
       history.pushState({ section: 'header' }, '', window.location.pathname + window.location.search);
+    } else if (normalized !== 'header' && window.location.hash !== `#${normalized}`) {
+      history.pushState({ section: normalized }, '', `#${normalized}`);
     }
-    if (scrollTop) {
-      window.scrollTo({ top: 0, behavior: reducedMotionQuery.matches ? 'auto' : 'smooth' });
-    }
+  }
+
+  if (!shouldAnimate) {
+    ++transitionToken;
+    pendingSection = null;
+    cancelRunningAnimations();
+    applySectionDom(normalized);
+    window.scrollTo({ top: 0, behavior: 'auto' });
     if (moveFocus) {
-      document.querySelector('.site-title a')?.focus({ preventScroll: true });
+      const target = normalized === 'header'
+        ? document.querySelector('.site-title a')
+        : document.getElementById(`${normalized}-heading`);
+      target?.focus({ preventScroll: true });
     }
     return;
   }
 
-  body.classList.add('has-panel');
-  sections.forEach((sec) => {
-    sec.classList.toggle('is-active', sec.id === normalized);
-  });
-  syncNavActive(normalized);
+  const token = ++transitionToken;
+  pendingSection = normalized;
+  cancelRunningAnimations();
 
-  if (pushHistory && window.location.hash !== `#${normalized}`) {
-    history.pushState({ section: normalized }, '', `#${normalized}`);
-  }
-  if (scrollTop) {
+  const wasHero = prevSection === 'header';
+  const willBeHero = normalized === 'header';
+
+  // Case 1: Hero -> Panel (lift hero copy, float header elements up via FLIP, float panel in)
+  if (wasHero && !willBeHero) {
+    const exitAnims = heroOnlyEls.map((el) =>
+      playAnim(
+        el,
+        [
+          { opacity: 1, transform: 'translateY(0)' },
+          { opacity: 0, transform: 'translateY(-18px)' }
+        ],
+        { duration: 150, easing: EASE_IN, fill: 'forwards' }
+      )
+    );
+    await Promise.all(exitAnims.map(waitAnim));
+    if (token !== transitionToken) return;
+
+    const firstRects = captureRects();
     window.scrollTo({ top: 0, behavior: 'auto' });
+    const nextSection = applySectionDom(normalized);
+    heroOnlyEls.forEach((el) => {
+      el.getAnimations().forEach((a) => a.cancel());
+    });
+    const lastRects = captureRects();
+
+    playFlipFrom(firstRects, lastRects);
+
+    const card = nextSection?.querySelector('.panel-card');
+    if (card) {
+      playAnim(
+        card,
+        [
+          { opacity: 0, transform: 'translateY(32px) scale(0.985)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' }
+        ],
+        { duration: 440, delay: 110, easing: EASE_OUT, fill: 'backwards' }
+      );
+    }
   }
-  if (moveFocus) {
-    const heading = document.getElementById(`${normalized}-heading`);
-    heading?.focus({ preventScroll: true });
+  // Case 2: Panel -> Hero (float panel down/out, float header back to center via FLIP, stagger hero copy in)
+  else if (!wasHero && willBeHero) {
+    const outgoingCard = document.getElementById(prevSection)?.querySelector('.panel-card');
+    if (outgoingCard) {
+      await waitAnim(
+        playAnim(
+          outgoingCard,
+          [
+            { opacity: 1, transform: 'translateY(0) scale(1)' },
+            { opacity: 0, transform: 'translateY(26px) scale(0.985)' }
+          ],
+          { duration: 200, easing: EASE_IN, fill: 'forwards' }
+        )
+      );
+      if (token !== transitionToken) return;
+      outgoingCard.getAnimations().forEach((a) => a.cancel());
+    }
+
+    const firstRects = captureRects();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    applySectionDom('header');
+    const lastRects = captureRects();
+
+    playFlipFrom(firstRects, lastRects);
+
+    heroOnlyEls.forEach((el, idx) => {
+      playAnim(
+        el,
+        [
+          { opacity: 0, transform: 'translateY(16px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        { duration: 380, delay: 140 + idx * 45, easing: EASE_OUT, fill: 'backwards' }
+      );
+    });
+  }
+  // Case 3: Panel A -> Panel B (smooth cross-float)
+  else if (!wasHero && !willBeHero) {
+    const outgoingCard = document.getElementById(prevSection)?.querySelector('.panel-card');
+    if (outgoingCard) {
+      await waitAnim(
+        playAnim(
+          outgoingCard,
+          [
+            { opacity: 1, transform: 'translateY(0)' },
+            { opacity: 0, transform: 'translateY(-14px)' }
+          ],
+          { duration: 150, easing: EASE_IN, fill: 'forwards' }
+        )
+      );
+      if (token !== transitionToken) return;
+      outgoingCard.getAnimations().forEach((a) => a.cancel());
+    }
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    const nextSection = applySectionDom(normalized);
+    const incomingCard = nextSection?.querySelector('.panel-card');
+    if (incomingCard) {
+      playAnim(
+        incomingCard,
+        [
+          { opacity: 0, transform: 'translateY(22px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        { duration: 340, easing: EASE_OUT, fill: 'backwards' }
+      );
+    }
+  }
+
+  if (token === transitionToken) {
+    pendingSection = null;
+  }
+
+  if (moveFocus && token === transitionToken) {
+    const target = normalized === 'header'
+      ? document.querySelector('.site-title a')
+      : document.getElementById(`${normalized}-heading`);
+    target?.focus({ preventScroll: true });
   }
 }
 
@@ -188,7 +367,7 @@ document.addEventListener('click', (e) => {
   if (fromMobileDrawer) {
     closeMobileDrawer({ restoreFocus: false });
   }
-  showSection(target, { pushHistory: true, scrollTop: true, moveFocus: isKeyboard || fromMobileDrawer });
+  showSection(target, { pushHistory: true, animate: true, moveFocus: isKeyboard || fromMobileDrawer });
 });
 
 if (skipLinkEl) {
@@ -200,7 +379,7 @@ if (skipLinkEl) {
       heading?.focus({ preventScroll: true });
       return;
     }
-    showSection('about', { pushHistory: true, scrollTop: true, moveFocus: true });
+    showSection('about', { pushHistory: true, animate: true, moveFocus: true });
   });
 }
 
@@ -231,12 +410,8 @@ function closeMobileDrawer({ restoreFocus = true } = {}) {
   if (restoreFocus) mobileToggleBtn.focus();
 }
 
-if (mobileToggleBtn) {
-  mobileToggleBtn.addEventListener('click', openMobileDrawer);
-}
-if (mobileCloseBtn) {
-  mobileCloseBtn.addEventListener('click', () => closeMobileDrawer({ restoreFocus: true }));
-}
+if (mobileToggleBtn) mobileToggleBtn.addEventListener('click', openMobileDrawer);
+if (mobileCloseBtn) mobileCloseBtn.addEventListener('click', () => closeMobileDrawer({ restoreFocus: true }));
 if (mobileDrawer) {
   mobileDrawer.addEventListener('click', (e) => {
     if (e.target === mobileDrawer) closeMobileDrawer({ restoreFocus: true });
@@ -361,8 +536,8 @@ function openProjectDialog(slug, { pushHistory = true, triggerEl = null } = {}) 
   const project = PORTFOLIO_DATA.projects?.[slug];
   if (!project || !dialogEl) return;
 
-  if (!document.getElementById('projects')?.classList.contains('is-active')) {
-    showSection('projects', { pushHistory: false, scrollTop: false });
+  if (currentSection !== 'projects') {
+    showSection('projects', { pushHistory: false, animate: false });
   }
 
   lastTriggerEl = triggerEl || document.querySelector(`[data-open-project="${slug}"]`) || document.getElementById('projects-heading');
@@ -388,8 +563,8 @@ function openProjectDialog(slug, { pushHistory = true, triggerEl = null } = {}) 
   renderDialogMeta([
     ['Publisher', project.publisher],
     ['Status', project.status],
-    ['Metrics', project.metrics],
-    ['Timeline / Release', project.dates],
+    ['Store Ratings / Installs', project.metrics],
+    ['Release & Updates', project.dates],
     ['Platforms', project.platform]
   ]);
 
@@ -404,14 +579,39 @@ function openProjectDialog(slug, { pushHistory = true, triggerEl = null } = {}) 
 
   if (footerEl) {
     footerEl.replaceChildren();
-    if (project.storeUrl) {
-      const link = document.createElement('a');
-      link.href = project.storeUrl;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.className = 'btn btn-primary btn-sm';
-      link.textContent = 'View on Google Play ↗';
-      footerEl.appendChild(link);
+    if (project.storeUrl || project.iosUrl) {
+      const storeLinks = document.createElement('div');
+      storeLinks.className = 'dialog-store-links';
+
+      const createStoreLink = (url, label, variantClass) => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = `btn ${variantClass} btn-sm`;
+        link.append(document.createTextNode(`${label} `));
+
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+
+        const sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = ' (opens in new tab)';
+
+        link.append(arrow, sr);
+        return link;
+      };
+
+      if (project.storeUrl) {
+        storeLinks.appendChild(createStoreLink(project.storeUrl, 'View on Google Play', 'btn-primary'));
+      }
+
+      if (project.iosUrl) {
+        storeLinks.appendChild(createStoreLink(project.iosUrl, 'View on App Store', 'btn-secondary'));
+      }
+
+      footerEl.appendChild(storeLinks);
     } else {
       const note = document.createElement('span');
       note.className = 'dialog-archive-note';
@@ -453,6 +653,7 @@ if (dialogEl) {
   });
 
   dialogEl.addEventListener('close', () => {
+    const closedFromModalUi = window.location.hash.startsWith('#project=');
     body.classList.remove('dialog-open');
     const thumb = document.getElementById('dialog-thumb');
     if (thumb) {
@@ -460,12 +661,16 @@ if (dialogEl) {
       thumb.alt = '';
       thumb.hidden = true;
     }
-    if (window.location.hash.startsWith('#project=')) {
+    if (closedFromModalUi) {
       history.replaceState({ section: 'projects' }, '', '#projects');
+      if (lastTriggerEl && !lastTriggerEl.closest('[hidden]') && typeof lastTriggerEl.focus === 'function') {
+        lastTriggerEl.focus();
+      } else if (currentSection === 'projects') {
+        const fallback = document.querySelector('#projects .filter-tab.is-active') || document.getElementById('projects-heading');
+        fallback?.focus({ preventScroll: true });
+      }
     }
-    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
-      lastTriggerEl.focus();
-    }
+    lastTriggerEl = null;
   });
 }
 
@@ -498,7 +703,7 @@ if (copyEmailBtn && copyEmailStatus) {
 /* ==========================================================================
    Initial Route Sync & Deferred 3D Waves Boot
    ========================================================================== */
-function syncFromHash() {
+function syncFromHash({ animate = true } = {}) {
   const hash = window.location.hash || '';
   if (hash === '#main') return;
   if (hash.startsWith('#project=')) {
@@ -508,15 +713,22 @@ function syncFromHash() {
       return;
     }
   }
-  if (dialogEl?.open) dialogEl.close();
+  if (dialogEl?.open) {
+    lastTriggerEl = null;
+    dialogEl.close();
+  }
   const target = hash.replace(/^#/, '');
-  showSection(VALID_SECTIONS.has(target) ? target : 'header', { pushHistory: false, scrollTop: false });
+  showSection(VALID_SECTIONS.has(target) ? target : 'header', {
+    pushHistory: false,
+    animate,
+    moveFocus: false
+  });
 }
 
-window.addEventListener('popstate', syncFromHash);
-window.addEventListener('hashchange', syncFromHash);
+window.addEventListener('popstate', () => syncFromHash({ animate: true }));
+window.addEventListener('hashchange', () => syncFromHash({ animate: true }));
 
-syncFromHash();
+syncFromHash({ animate: false });
 
 if (document.readyState !== 'loading') {
   initWaves();

@@ -52,7 +52,7 @@
         "@type": "ProfilePage",
         "@id": "https://sonushivhare.github.io/#profilepage",
         "url": "https://sonushivhare.github.io/",
-        "dateModified": "2026-12-16",
+        "dateModified": "2026-12-19",
         "mainEntity": {
           "@id": "https://sonushivhare.github.io/#person"
         }
@@ -103,8 +103,11 @@
               "@type": "VideoGame",
               "name": "Love Island: The Game",
               "applicationCategory": "GameApplication",
-              "operatingSystem": "Android, Windows",
+              "operatingSystem": "Android, iOS, Windows",
               "url": "https://play.google.com/store/apps/details?id=com.fuseboxgames.loveisland2.gp",
+              "sameAs": [
+                "https://apps.apple.com/us/app/love-island-the-game/id1522699215"
+              ],
               "contributor": { "@id": "https://sonushivhare.github.io/#person" }
             }
           },
@@ -115,8 +118,11 @@
               "@type": "VideoGame",
               "name": "Big Brother: The Game",
               "applicationCategory": "GameApplication",
-              "operatingSystem": "Android, Windows",
+              "operatingSystem": "Android, iOS, Windows",
               "url": "https://play.google.com/store/apps/details?id=com.fuseboxgames.bigbrother",
+              "sameAs": [
+                "https://apps.apple.com/us/app/big-brother-the-game/id6740625561"
+              ],
               "contributor": { "@id": "https://sonushivhare.github.io/#person" }
             }
           },
@@ -127,8 +133,11 @@
               "@type": "VideoGame",
               "name": "Bigg Boss: The Game",
               "applicationCategory": "GameApplication",
-              "operatingSystem": "Android, Windows",
+              "operatingSystem": "Android, iOS, Windows",
               "url": "https://play.google.com/store/apps/details?id=com.fuseboxgames.biggboss",
+              "sameAs": [
+                "https://apps.apple.com/in/app/bigg-boss-the-game/id6742148051"
+              ],
               "contributor": { "@id": "https://sonushivhare.github.io/#person" }
             }
           },
@@ -151,8 +160,11 @@
               "@type": "VideoGame",
               "name": "Hidden Objects : Find It Games",
               "applicationCategory": "GameApplication",
-              "operatingSystem": "Android",
+              "operatingSystem": "Android, iOS",
               "url": "https://play.google.com/store/apps/details?id=com.yesgnome.hiddenobjects.findmystery",
+              "sameAs": [
+                "https://apps.apple.com/us/app/hidden-objects-find-it-games/id6786230363"
+              ],
               "contributor": { "@id": "https://sonushivhare.github.io/#person" }
             }
           }
@@ -174,7 +186,7 @@
   <header id="header" class="site-header">
     <div class="container header-inner">
       <div class="hero-copy">
-        <p class="hero-eyebrow">
+        <p class="hero-eyebrow hero-only">
           <span class="status-dot" aria-hidden="true"></span>
           <span>Hyderabad, India</span>
           <span class="sep" aria-hidden="true">/</span>
@@ -183,33 +195,18 @@
 
         <h1 class="site-title"><a href="#header" data-nav="header">Sonu Shivhare</a></h1>
 
-        <p class="hero-role">
+        <p class="hero-role hero-only">
           Game Programmer <span class="accent-pipe" aria-hidden="true">|</span> C# <span class="accent-pipe" aria-hidden="true">|</span> Unity Engine
         </p>
 
-        <p class="hero-lead">
+        <p class="hero-lead hero-only">
           Game Engineer since 2021 building Unity mobile titles, optimizing game launch flows and AssetBundle delivery, and collaborating across frontend and backend teams on live-hosted experiences.
         </p>
 
-        <div class="hero-actions">
+        <div class="hero-actions hero-only">
           <a class="btn btn-primary" href="#projects" data-nav="projects">Explore Projects</a>
           <a class="btn btn-secondary" href="#about" data-nav="about">Engineering Stack</a>
         </div>
-
-        <ul class="proof-strip" aria-label="Verified engineering highlights">
-          <li class="proof-pill">
-            <span class="proof-value">Since 2021</span>
-            <span class="proof-label">Unity &amp; C# Production</span>
-          </li>
-          <li class="proof-pill">
-            <span class="proof-value">5M+ Installs</span>
-            <span class="proof-label">Contributed Live Titles</span>
-          </li>
-          <li class="proof-pill">
-            <span class="proof-value">2× Awards</span>
-            <span class="proof-label">Best Developer &amp; Spark</span>
-          </li>
-        </ul>
       </div>
 
       <nav id="navbar" class="navbar" aria-label="Primary navigation">
@@ -235,13 +232,6 @@
             </svg>
           </a>
         </div>
-
-        <button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" aria-label="Pause Waves 3D background animation">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M5.5 3.5A.5.5 0 0 1 6 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/>
-          </svg>
-          <span id="motion-toggle-label">Pause Waves</span>
-        </button>
 
         <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">
           <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -272,14 +262,6 @@
           <li><a class="mobile-nav-link" href="#contact" data-nav="contact">Contact</a></li>
         </ul>
       </nav>
-      <div class="mobile-drawer-footer">
-        <button id="mobile-motion-toggle" class="motion-toggle" type="button" aria-pressed="false" aria-label="Pause Waves 3D background animation">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M5.5 3.5A.5.5 0 0 1 6 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/>
-          </svg>
-          <span id="mobile-motion-toggle-label">Pause Waves</span>
-        </button>
-      </div>
     </div>
   </div>
 
@@ -367,7 +349,7 @@
           </div>
         </div>
 
-        <!-- Capabilities & Stack (replaces percentage bars) -->
+        <!-- Capabilities & Stack -->
         <div class="subsection">
           <div class="section-header compact">
             <p class="section-eyebrow">Core Strengths</p>
@@ -470,7 +452,7 @@
           </div>
 
           <div class="resume-column">
-            <h3 class="resume-col-title">Education &amp; Honors</h3>
+            <h3 class="resume-col-title">Education</h3>
 
             <article class="timeline-item">
               <div class="timeline-head">
@@ -525,17 +507,17 @@
                 <div class="card-media-stage" style="--card-glow: rgba(236, 72, 153, 0.24);">
                   <img src="assets/img/portfolio/LoveIsland.jpg" alt="Love Island: The Game cover art" width="480" height="480" loading="lazy" decoding="async">
                   <span class="hud-corners" aria-hidden="true"></span>
-                  <span class="status-badge is-live">Google Play</span>
+                  <span class="status-badge is-live">Android · iOS</span>
                 </div>
                 <div class="card-body">
                   <div class="card-meta">
                     <span class="card-publisher">Fusebox Games</span>
-                    <span class="card-metric tabular-nums">5M+ · 3.7★</span>
+                    <span class="card-metric tabular-nums">5M+ · 4.7★ iOS</span>
                   </div>
                   <h3 class="card-title">Love Island: The Game</h3>
-                  <p class="card-desc">Branching interactive narrative title. Worked on launch flow and AssetBundle delivery optimization.</p>
+                  <p class="card-desc">Branching interactive narrative title across Android &amp; iOS. Worked on launch flow and AssetBundle delivery optimization.</p>
                   <div class="card-footer">
-                    <span class="card-tags">Unity · AssetBundles</span>
+                    <span class="card-tags">Play Store · App Store</span>
                     <span class="card-action">Inspect →</span>
                   </div>
                 </div>
@@ -548,17 +530,17 @@
                 <div class="card-media-stage" style="--card-glow: rgba(249, 115, 22, 0.24);">
                   <img src="assets/img/portfolio/BigBrother.jpg" alt="Big Brother: The Game icon" width="480" height="480" loading="lazy" decoding="async">
                   <span class="hud-corners" aria-hidden="true"></span>
-                  <span class="status-badge is-live">Google Play</span>
+                  <span class="status-badge is-live">Android · iOS</span>
                 </div>
                 <div class="card-body">
                   <div class="card-meta">
                     <span class="card-publisher">Fusebox Games</span>
-                    <span class="card-metric tabular-nums">100K+ · 3.7★</span>
+                    <span class="card-metric tabular-nums">100K+ · 4.7★ iOS</span>
                   </div>
                   <h3 class="card-title">Big Brother: The Game</h3>
-                  <p class="card-desc">Reality-show interactive survival game. Worked on launch flow and AssetBundle delivery optimization.</p>
+                  <p class="card-desc">Reality-show interactive survival game on Android &amp; iOS. Worked on launch flow and AssetBundle delivery optimization.</p>
                   <div class="card-footer">
-                    <span class="card-tags">Unity · AssetBundles</span>
+                    <span class="card-tags">Play Store · App Store</span>
                     <span class="card-action">Inspect →</span>
                   </div>
                 </div>
@@ -571,7 +553,7 @@
                 <div class="card-media-stage" style="--card-glow: rgba(245, 176, 65, 0.26);">
                   <img src="assets/img/portfolio/BiggBoss.webp" alt="Bigg Boss: The Game icon" width="384" height="384" loading="lazy" decoding="async">
                   <span class="hud-corners" aria-hidden="true"></span>
-                  <span class="status-badge is-live">Google Play</span>
+                  <span class="status-badge is-live">Android · iOS</span>
                 </div>
                 <div class="card-body">
                   <div class="card-meta">
@@ -579,9 +561,9 @@
                     <span class="card-metric tabular-nums">100K+ · 4.3★</span>
                   </div>
                   <h3 class="card-title">Bigg Boss: The Game</h3>
-                  <p class="card-desc">Interactive reality-show RPG shipped Oct 2025. Worked on launch flow and AssetBundle delivery.</p>
+                  <p class="card-desc">Interactive reality-show RPG shipped on Android &amp; iOS. Worked on launch flow and AssetBundle delivery.</p>
                   <div class="card-footer">
-                    <span class="card-tags">Unity · Launch Flow</span>
+                    <span class="card-tags">Play Store · App Store</span>
                     <span class="card-action">Inspect →</span>
                   </div>
                 </div>
@@ -617,17 +599,17 @@
                 <div class="card-media-stage" style="--card-glow: rgba(56, 189, 248, 0.24);">
                   <img src="assets/img/portfolio/HiddenObjectsFindMystery.webp" alt="Hidden Objects : Find It Games icon" width="384" height="384" loading="lazy" decoding="async">
                   <span class="hud-corners" aria-hidden="true"></span>
-                  <span class="status-badge is-live">Google Play</span>
+                  <span class="status-badge is-live">Android · iOS</span>
                 </div>
                 <div class="card-body">
                   <div class="card-meta">
                     <span class="card-publisher">YesGnome LLC</span>
-                    <span class="card-metric tabular-nums">10K+ · 3.7★</span>
+                    <span class="card-metric tabular-nums">10K+ · 4.9★ iOS</span>
                   </div>
                   <h3 class="card-title">Hidden Objects : Find It Games</h3>
-                  <p class="card-desc">Published hand-illustrated seek-and-find mystery game with zoom/pan controls and hint system.</p>
+                  <p class="card-desc">Published hand-illustrated seek-and-find mystery game on Android &amp; iOS with zoom/pan controls and hint mechanics.</p>
                   <div class="card-footer">
-                    <span class="card-tags">Puzzle · Android</span>
+                    <span class="card-tags">Play Store · App Store</span>
                     <span class="card-action">Inspect →</span>
                   </div>
                 </div>
@@ -794,7 +776,7 @@
               <h3>LinkedIn</h3>
               <p>Connect regarding engineering roles and game projects.</p>
               <div class="contact-actions">
-                <a class="btn btn-secondary btn-sm" href="https://www.linkedin.com/in/sonu-shivhare-04a32315a/" target="_blank" rel="noopener noreferrer">Open LinkedIn ↗</a>
+                <a class="btn btn-secondary btn-sm" href="https://www.linkedin.com/in/sonu-shivhare-04a32315a/" target="_blank" rel="noopener noreferrer">Open LinkedIn <span aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a>
               </div>
             </div>
           </div>
@@ -880,71 +862,76 @@
         "title": "Love Island: The Game",
         "category": "Interactive Narrative · Simulation",
         "publisher": "Fusebox Games",
-        "status": "Live on Google Play",
-        "metrics": "5M+ Downloads · 3.7★ (36.7K reviews)",
-        "platform": "Android · Google Play Games on PC",
-        "dates": "Released Jan 26, 2022 · Updated Nov 20, 2026 (v1.7.12)",
+        "status": "Live on Google Play & App Store",
+        "metrics": "Google Play: 5M+ Installs, 3.7★ · App Store: 4.7★ (71.4K ratings)",
+        "platform": "Android · iOS (15.0+) · Google Play Games on PC",
+        "dates": "Released Jan 26, 2022 · Updated Dec 2026 (v1.7.12)",
         "image": "assets/img/portfolio/LoveIsland.jpg",
-        "overview": "Official choice-driven interactive story game based on the Love Island reality TV franchise, spanning 13 seasons of branching narrative, character customization, and episodic drops.",
+        "overview": "Official choice-driven interactive story game based on the Love Island reality TV franchise, spanning 13 seasons of branching narrative, character styling, and episodic volume drops across Android and iOS.",
         "context": "Worked as part of YesGnome's engineering efforts optimizing game launch flow and AssetBundle delivery for this high-content mobile title.",
-        "tags": ["Unity Engine", "C#", "Launch Flow", "AssetBundles", "Mobile"],
-        "storeUrl": "https://play.google.com/store/apps/details?id=com.fuseboxgames.loveisland2.gp"
+        "tags": ["Unity Engine", "C#", "Launch Flow", "AssetBundles", "Android", "iOS"],
+        "storeUrl": "https://play.google.com/store/apps/details?id=com.fuseboxgames.loveisland2.gp",
+        "iosUrl": "https://apps.apple.com/us/app/love-island-the-game/id1522699215"
       },
       "big-brother": {
         "title": "Big Brother: The Game",
         "category": "Interactive Narrative · Adventure",
         "publisher": "Fusebox Games",
-        "status": "Live on Google Play",
-        "metrics": "100K+ Downloads · 3.7★ (2.01K reviews)",
-        "platform": "Android · Google Play Games on PC",
-        "dates": "Released May 20, 2025 · Updated Mar 23, 2026 (v2.3.3)",
+        "status": "Live on Google Play & App Store",
+        "metrics": "Google Play: 100K+ Installs, 3.7★ · App Store: 4.7★ (1.86K ratings)",
+        "platform": "Android · iOS (13.0+) · Google Play Games on PC",
+        "dates": "Released May 20, 2025 · Updated Mar 2026 (v2.3.3)",
         "image": "assets/img/portfolio/BigBrother.jpg",
-        "overview": "Choice-driven reality-show interactive story game based on Big Brother, featuring House challenges, missions, alliances, and eviction choices.",
+        "overview": "Choice-driven reality-show interactive story game based on Big Brother, featuring House challenges, secret missions, alliances, and eviction voting across Android and iOS.",
         "context": "Worked on optimizing game launch flow and AssetBundle delivery to support smooth mobile startup and content delivery.",
-        "tags": ["Unity Engine", "C#", "Launch Flow", "AssetBundles", "Mobile"],
-        "storeUrl": "https://play.google.com/store/apps/details?id=com.fuseboxgames.bigbrother"
+        "tags": ["Unity Engine", "C#", "Launch Flow", "AssetBundles", "Android", "iOS"],
+        "storeUrl": "https://play.google.com/store/apps/details?id=com.fuseboxgames.bigbrother",
+        "iosUrl": "https://apps.apple.com/us/app/big-brother-the-game/id6740625561"
       },
       "bigg-boss": {
         "title": "Bigg Boss: The Game",
         "category": "Interactive Narrative · Role Playing",
         "publisher": "Fusebox Games",
-        "status": "Live on Google Play",
-        "metrics": "100K+ Downloads · 4.3★ (2.18K reviews)",
-        "platform": "Android · Google Play Games on PC",
-        "dates": "Released Oct 17, 2025 · Updated Mar 13, 2026 (v4.1.1)",
+        "status": "Live on Google Play & App Store",
+        "metrics": "Google Play: 100K+ Installs, 4.3★ · App Store: 4.3★ (43 ratings)",
+        "platform": "Android · iOS (13.0+) · Google Play Games on PC",
+        "dates": "Android Oct 17, 2025 / iOS Nov 5, 2025 · Updated Mar 2026 (v4.1.1)",
         "image": "assets/img/portfolio/BiggBoss.webp",
-        "overview": "Choice-driven interactive reality-show game based on Bigg Boss, combining Housemate challenges, alliances, secret tasks, and eviction survival.",
+        "overview": "Choice-driven interactive reality-show game based on Bigg Boss, combining Housemate challenges, alliances, secret tasks, and eviction survival across Android and iOS.",
         "context": "Worked on optimizing game launch flow and AssetBundle delivery through development to public release.",
-        "tags": ["Unity Engine", "C#", "Launch Flow", "AssetBundles", "Mobile"],
-        "storeUrl": "https://play.google.com/store/apps/details?id=com.fuseboxgames.biggboss"
+        "tags": ["Unity Engine", "C#", "Launch Flow", "AssetBundles", "Android", "iOS"],
+        "storeUrl": "https://play.google.com/store/apps/details?id=com.fuseboxgames.biggboss",
+        "iosUrl": "https://apps.apple.com/in/app/bigg-boss-the-game/id6742148051"
       },
       "hidden-objects-find-it": {
         "title": "Hidden Object Games : Find It",
         "category": "Hidden Object · Puzzle",
         "publisher": "YesGnome LLC",
         "status": "Live on Google Play",
-        "metrics": "10K+ Downloads · 4.4★ (96 reviews)",
+        "metrics": "Google Play: 10K+ Installs · 4.4★ (96 reviews)",
         "platform": "Android (Offline Play Supported)",
         "dates": "Released Apr 10, 2026 · Updated Oct 12, 2026 (v1.1.5)",
         "image": "assets/img/portfolio/HiddenObjectsFindIt.webp",
         "overview": "Calm, untimed seek-and-find hidden object puzzle game where players zoom into detailed scenes and tap to collect listed items, including animated levels and offline support.",
         "context": "Published YesGnome LLC title added to the portfolio catalog; built within YesGnome's mobile Unity engineering studio.",
         "tags": ["Unity Engine", "C#", "Puzzle", "Android", "YesGnome"],
-        "storeUrl": "https://play.google.com/store/apps/details?id=com.yesgnome.hiddenobjects"
+        "storeUrl": "https://play.google.com/store/apps/details?id=com.yesgnome.hiddenobjects",
+        "iosUrl": null
       },
       "hidden-objects-find-mystery": {
         "title": "Hidden Objects : Find It Games",
         "category": "Hidden Object · Puzzle",
         "publisher": "YesGnome LLC",
-        "status": "Live on Google Play",
-        "metrics": "10K+ Downloads · 3.7★ (59 reviews)",
-        "platform": "Android",
-        "dates": "Released May 6, 2026 · Updated Jul 1, 2026 (v1.0.3)",
+        "status": "Live on Google Play & App Store",
+        "metrics": "Google Play: 10K+ Installs, 3.7★ · App Store: 4.9★ (7 US ratings)",
+        "platform": "Android · iOS (15.0+, iPhone & iPad)",
+        "dates": "Android May 6, 2026 / iOS Jul 22, 2026 · Android v1.0.3 / iOS v1.0",
         "image": "assets/img/portfolio/HiddenObjectsFindMystery.webp",
-        "overview": "Seek-and-find hidden object puzzle game spanning hand-illustrated scenes across unique locations, featuring zoom/pan controls and hint mechanics.",
+        "overview": "Seek-and-find hidden object puzzle adventure spanning hand-illustrated scenes across unique locations (camp rooms, kitchens, attics, enchanted gardens) with zoom/pan controls and hint mechanics across Android and iOS.",
         "context": "Published YesGnome LLC title added to the portfolio catalog; built within YesGnome's mobile Unity engineering studio.",
-        "tags": ["Unity Engine", "C#", "Puzzle", "Android", "YesGnome"],
-        "storeUrl": "https://play.google.com/store/apps/details?id=com.yesgnome.hiddenobjects.findmystery"
+        "tags": ["Unity Engine", "C#", "Puzzle", "Android", "iOS", "YesGnome"],
+        "storeUrl": "https://play.google.com/store/apps/details?id=com.yesgnome.hiddenobjects.findmystery",
+        "iosUrl": "https://apps.apple.com/us/app/hidden-objects-find-it-games/id6786230363"
       },
       "gamepe": {
         "title": "GamePe",
@@ -958,7 +945,8 @@
         "overview": "Casual multiplayer mobile gaming application incorporating live-hosted experiences.",
         "context": "Worked across frontend and backend teams on game applications incorporating Live Hosting. (Original external web link is no longer active online.)",
         "tags": ["Unity Engine", "C#", "Live Hosting", "Cross-Team Integration"],
-        "storeUrl": null
+        "storeUrl": null,
+        "iosUrl": null
       },
       "speed-21": {
         "title": "Speed 21",
@@ -972,7 +960,8 @@
         "overview": "Fast-paced blackjack-style card game built for mobile sessions.",
         "context": "Part of YesGnome / PurpleTalk's mobile card and board game lineup. (Original external web link is no longer active online.)",
         "tags": ["Unity Engine", "C#", "Mobile Card"],
-        "storeUrl": null
+        "storeUrl": null,
+        "iosUrl": null
       },
       "poker": {
         "title": "Poker",
@@ -986,7 +975,8 @@
         "overview": "Mobile casino poker title designed for multiplayer table play.",
         "context": "Worked on casino poker game development during Associate Game Engineer tenure at YesGnome (PurpleTalk). (Original external web link is no longer active online.)",
         "tags": ["Unity Engine", "C#", "Casino Poker"],
-        "storeUrl": null
+        "storeUrl": null,
+        "iosUrl": null
       },
       "dominoes": {
         "title": "Dominoes",
@@ -1000,7 +990,8 @@
         "overview": "Digital adaptation of classic Dominoes tile-matching board gameplay for mobile.",
         "context": "Built as part of the studio's board and card game engineering portfolio in Unity. (Original external web link is no longer active online.)",
         "tags": ["Unity Engine", "C#", "Board Game"],
-        "storeUrl": null
+        "storeUrl": null,
+        "iosUrl": null
       },
       "magic-poker": {
         "title": "MagicPoker",
@@ -1014,7 +1005,8 @@
         "overview": "Stylized fantasy-themed poker experience built for mobile.",
         "context": "Part of the studio's mobile card game portfolio in Unity. (Original external web link is no longer active online.)",
         "tags": ["Unity Engine", "C#", "Card Gameplay"],
-        "storeUrl": null
+        "storeUrl": null,
+        "iosUrl": null
       }
     }
   }
